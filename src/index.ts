@@ -1,0 +1,55 @@
+import { Categoria } from "./modules/catalogo/domain/categoria.entity";
+import { RecuperarCategoriaProps } from "./modules/catalogo/domain/categoria.types";
+import { CategoriaMap } from "./modules/catalogo/mappers/categoria.map";
+import { DomainException } from "./shared/domain/domain.exception";
+import { readFile, writeFile } from "fs";
+
+
+
+try{
+    //Criar Categoria
+    let categoria: Categoria
+    categoria = Categoria.criar({nome: 'Testando'});
+    console.log(categoria);
+    
+    //Recuperar Categoria
+    let propsCategoria: RecuperarCategoriaProps ={
+        id: '7f9e5457-63e1-4877-adc8-892b2adbff88',
+        nome: 'Testei'
+    }
+    let categoria2: Categoria = Categoria.recuperar(propsCategoria);
+    console.log(categoria2);   
+
+    //Persistindo e Recuperando em Arquivo - File System
+    let arrayCategorias = [];
+    arrayCategorias.push(categoria.toDTO());
+    arrayCategorias.push(categoria2.toDTO());
+
+    writeFile('categorias.json', JSON.stringify(arrayCategorias), function(error: any){
+        if(error) throw error;
+        console.log('Arquivo salvo com sucesso!');
+        readFile('categorias.json', (error, dadoGravadoArquivo) => {
+            if(error) throw error;
+            console.log('Leitura do Arquivo!');
+            let categoriasSalvas: [] = JSON.parse(dadoGravadoArquivo.toString());
+            categoriasSalvas.forEach(categoriaJSON =>{
+                console.log(categoriaJSON);
+                console.log(CategoriaMap.toDomain(categoriaJSON));
+                })
+            })
+    });
+}
+
+catch (error:any){
+   if (error instanceof DomainException){
+    console.log("Exceção de Domínio");
+    console.log(error.message);
+   }else{
+    console.log("Outras Exceções");
+    console.log(error.message);
+   }
+}
+finally{
+    console.log('Ação que deve ser executada em caso de sucesso e em caso de exceção');
+    
+}
